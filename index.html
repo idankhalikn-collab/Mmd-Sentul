@@ -10,17 +10,32 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}
 #s b{animation:d 1.4s ease-in-out infinite}#s small{font:14px system-ui;opacity:.8}
 #s.pindah{background:rgba(15,23,42,.35)}#s.pindah b,#s.pindah small{display:none}
 @keyframes r{to{transform:rotate(360deg)}}@keyframes d{50%{opacity:.5;transform:scale(1.06)}}</style></head>
-<body><div id="s"><i></i><b>MMD Sentul</b><small>Memuat…</small></div>
-<iframe id="f" allow="camera; geolocation; clipboard-write"></iframe>
+<body><div id="s"><i></i><b>MMD SISTEM</b><small>Memuat…</small></div>
+<div id="w" style="height:100%"></div>
 <script>
-// GANTI dengan link web app Anda (yang berakhiran /exec)
-var APP='https://script.google.com/macros/s/AKfycbxmkF_2435cZ5i94hMSROZRCn6UfAo2oUeTMNOjiBfntzEq03SD-v-HJk7SWwj0EluXiw/exec';
-var f=document.getElementById('f'),s=document.getElementById('s');
-f.onload=function(){if(f.src)s.style.display='none'};
+
+var APP='https://script.google.com/macros/s/AKfycbxmkF_2435cZ5i94hMSROZRCn6UfAo2oUeTMNOjiBfntzEq03SD-v-HJk7SWwj0EluXiw/exec?page=dashboard';
+var s=document.getElementById('s'),w=document.getElementById('w'),H={},urut=[],kini='';
+
+function buka(u,catat){
+  var h=H[u];kini=u;
+  if(!h){h=H[u]={f:document.createElement('iframe')};h.f.allow='camera; geolocation; clipboard-write';
+    h.f.onload=function(){h.siap=1;if(kini===u)s.style.display='none'};h.f.src=u;w.appendChild(h.f)}
+  for(var k in H)H[k].f.style.display=k===u?'block':'none';
+  if(h.siap){s.style.display='none';if(h.win)h.win.postMessage('mm-tampil','*')}
+  else{s.className=urut.length?'pindah':'';s.style.display='flex'}
+  urut=urut.filter(function(x){return x!==u});urut.push(u);
+  if(urut.length>4){var lama=urut.shift();H[lama].f.remove();delete H[lama]}
+  if(catat)history.pushState(u,'')
+}
+addEventListener('popstate',function(e){buka(e.state||APP)});
 addEventListener('message',function(e){
   if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin))return;
-  if(e.data==='mm-ping')e.source.postMessage('mm-pong','*');
-  else if(e.data&&e.data.mmGo&&String(e.data.mmGo).indexOf('https://script.google.com/')===0){s.className='pindah';s.style.display='flex';f.src=e.data.mmGo}
+  if(e.data==='mm-ping'){
+    for(var k in H)for(var x=e.source,i=0;i<5&&x;i++,x=x===x.parent?null:x.parent)if(x===H[k].f.contentWindow)H[k].win=e.source;
+    e.source.postMessage('mm-pong','*')}
+  else if(e.data&&e.data.mmGo&&String(e.data.mmGo).indexOf('https://script.google.com/')===0)buka(String(e.data.mmGo),1)
 });
-f.src=APP;
+buka(APP);
 </script></body></html>
+
